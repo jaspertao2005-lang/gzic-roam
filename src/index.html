@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,height=device-height,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#102e34">
+<meta name="color-scheme" content="dark">
+<title>华工漫游 · 广州国际校区</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Crect fill='%230f3c42' width='64' height='64' rx='14'/%3E%3Cpath d='M8 20H56L45 44H19ZM20 20L30 44M44 20L34 44' stroke='%23ffd999' stroke-width='4' fill='none'/%3E%3C/svg%3E">
+<style>/*STYLE*/</style>
+</head>
+<body>
+<canvas id="scene" tabindex="0" aria-label="华南理工大学广州国际校区三维漫游"></canvas>
+<div id="hud">
+ <header>
+  <button id="brand" title="回到初始视角 · R" aria-label="回到初始视角"><i id="crest"></i><span><strong>华南理工大学</strong><small>广州国际校区</small></span></button>
+  <div class="compass" aria-hidden="true"><canvas id="compass" width="620" height="94"></canvas></div>
+  <div class="tools">
+   <button id="climate" class="glass" aria-label="时间与天气" title="时间与天气 · T"><span id="weatherIcon"></span><span id="weatherText">晴朗</span><i class="divide"></i><b id="time">16:30</b><i data-ico="chevron" data-size="14"></i></button>
+   <div class="toolbelt glass">
+    <button id="audio" title="环境音 · B" aria-label="开启环境音" data-ico="mute"></button>
+    <button id="snap" title="保存无界面照片 · P" aria-label="拍照" data-ico="camera"></button>
+    <button id="fs" title="全屏" aria-label="全屏" data-ico="max"></button>
+    <button id="config" title="设置与操作 · ?" aria-label="设置与操作" data-ico="settings"></button>
+   </div>
+  </div>
+ </header>
+ <aside id="radar">
+  <button id="miniBox" aria-label="打开校园地图" title="校园地图 · M">
+   <canvas width="356" height="356" id="mini"></canvas>
+   <span class="north">N</span><span class="miniKey">M</span>
+  </button>
+  <button id="location" aria-label="当前位置 · 点击打开地图"><i data-ico="pin" data-size="16"></i><span id="locName"></span></button>
+ </aside>
+ <div id="controls">
+  <nav class="glass" id="floorQuick" aria-label="快速换层" hidden></nav>
+  <div id="hints" class="hint"></div>
+  <nav class="dock glass" id="modes" aria-label="移动方式"></nav>
+ </div>
+ <section id="status">
+  <div class="inst" id="altbox"><i data-ico="height" data-size="18"></i><b id="height">0</b><span>m</span></div>
+  <div class="inst"><i data-ico="speed" data-size="18"></i><b id="speed">0</b><span>km/h</span></div>
+ </section>
+ <div class="side">
+  <button class="iconBtn glass" id="roomsBtn" aria-label="室内导览" title="室内导览 · U" data-ico="building"></button>
+  <button class="iconBtn glass" id="tour" aria-label="自动导览" title="自动导览 · G" data-ico="tour"></button>
+  <button class="iconBtn glass" id="pov" aria-label="切换视角" title="切换视角 · V" data-ico="eye"></button>
+  <button class="iconBtn glass" id="clean" aria-label="隐藏界面" title="隐藏界面 · H" data-ico="focus"></button>
+ </div>
+ <div id="tourBar" class="glass" hidden>
+  <div><small id="tourNumber"></small><strong id="tourName"></strong></div>
+  <button id="tourPause" aria-label="暂停导览" data-ico="pause"></button>
+  <button id="tourNext" aria-label="下一站" data-ico="next"></button>
+  <button id="tourStop" aria-label="退出导览" data-ico="close"></button>
+  <div id="tourProgress"></div>
+ </div>
+ <div class="touch">
+  <div id="joy"><div id="thumb"></div></div>
+  <div id="touchActions">
+   <button id="boost" data-ico="step" aria-label="加速"></button>
+   <button id="lift" data-ico="up" aria-label="上升"></button>
+   <button id="drop" data-ico="down" aria-label="下降"></button>
+   <button id="brake" aria-label="刹车">刹</button>
+  </div>
+ </div>
+</div>
+<div id="tip" role="status" aria-live="polite"></div>
+<button id="return" aria-label="显示界面" hidden><i data-ico="eye"></i></button>
+<div id="shade" hidden></div>
+<section class="panel" id="climatePanel" role="dialog" aria-label="时间与天气" hidden>
+ <div class="pTitle"><h2>时间与天气</h2><button class="close" aria-label="关闭" data-ico="close"></button></div>
+ <div class="timebox"><strong id="bigTime">16:30</strong><span id="period"></span><button id="localtime" class="textBtn">当前时间</button></div>
+ <input id="timeRange" aria-label="调整时间" type="range" min="0" max="1439" step="1" value="990">
+ <div class="ticks"><span>0</span><span>6</span><span>12</span><span>18</span><span>24 时</span></div>
+ <div id="timePresets" class="options"></div>
+ <div class="row"><label for="rate">时间流速</label><select id="rate" aria-label="时间流速">
+  <option value="0">暂停</option><option value="1">正常</option><option value="12" selected>12 倍</option>
+  <option value="60">60 倍</option><option value="240">240 倍</option><option value="720">720 倍</option></select></div>
+ <hr>
+ <div class="row"><h3>天气</h3><label class="switch">自然变化<input type="checkbox" id="autoWeather"><i></i></label></div>
+ <div id="weatherChoices" class="options"></div>
+</section>
+<section class="panel" id="settings" role="dialog" aria-label="设置与操作" hidden>
+ <div class="pTitle"><h2>设置与操作</h2><button class="close" aria-label="关闭" data-ico="close"></button></div>
+ <div class="row"><label for="garage">车库</label><select id="garage"></select></div>
+ <div class="row"><label for="quality">画面质量</label><select id="quality">
+  <option value="0">流畅</option><option value="1" selected>均衡</option><option value="2">高清</option><option value="3">极致</option></select></div>
+ <div class="row"><label for="sense">视角灵敏度</label><input type="range" min="30" max="200" value="100" id="sense"></div>
+ <div class="row"><label class="switch full">单击场景开启鼠标跟随<input type="checkbox" id="follow" checked><i></i></label></div>
+ <div class="row"><label class="switch full">步行镜头起伏<input type="checkbox" id="bob" checked><i></i></label></div>
+ <div class="row"><label class="switch full">校园行人<input type="checkbox" id="people" checked><i></i></label></div>
+ <div class="row"><label class="switch full">显示操作提示<input type="checkbox" id="showtips" checked><i></i></label></div>
+ <div class="row"><label class="switch full">显示帧率<input type="checkbox" id="showfps"><i></i></label></div>
+ <hr><h3>键鼠操作</h3>
+ <div class="keyList" id="keys"></div>
+ <div class="row"><button class="textBtn" id="initial">回到观景点</button><button class="textBtn" id="mouseLock">锁定鼠标环视</button></div>
+ <p class="subtle">校园建筑依据公开总图和实景建模，部分尺度、景观及室内空间为近似表现。适合观景游览。</p>
+</section>
+<section class="atlas panel" id="mapPanel" role="dialog" aria-label="校园地图" hidden>
+ <div class="atlasSide"><div class="pTitle"><h2>校园地图</h2><button class="textBtn" id="mapRooms">室内</button><button class="close mobile" aria-label="关闭地图" data-ico="close"></button></div>
+  <label id="searchbar"><i data-ico="search" data-size="17"></i><input type="search" placeholder="搜索地标或楼号" id="search" autocomplete="off"></label>
+  <div id="placeList"></div><div id="noResult" hidden>没有找到相关地点</div>
+  <p class="subtle">点击地标前往观景点，也可直接点选地图上的位置。</p>
+ </div>
+ <div id="largeWrap">
+  <div id="mapBoard"><canvas id="mapFull" aria-label="点选地图前往"></canvas><div id="pois"></div></div>
+  <button class="close bigClose" aria-label="关闭地图" data-ico="close"></button>
+  <div class="mapFoot"><span>广州国际校区</span><span>游览示意图</span></div>
+ </div>
+</section>
+<section class="panel atlas buildingPanel" id="roomPanel" role="dialog" aria-label="室内导览" hidden>
+ <div class="buildingNav">
+  <div class="pTitle"><h2>室内导览</h2><button class="textBtn" id="backToMap">校园地图</button></div>
+  <label class="searchRoom"><i data-ico="search" data-size="17"></i><input id="indoorSearch" type="search" placeholder="楼号、书区或商铺" autocomplete="off" aria-label="搜索建筑或商铺"></label>
+  <div id="buildings"></div><span class="subtle" id="noBuilding" hidden>未找到建筑</span>
+  <p class="subtle">分区参考校方资料与公开平面图。陈设、门店朝向和部分楼栋布局为游览模拟。</p>
+ </div>
+ <div class="floorView"><div class="floorTitle"><strong id="floorName"></strong><button class="close" data-ico="close" aria-label="关闭导览"></button></div>
+  <div class="floorColumns">
+   <div class="planPaper"><canvas id="floorPlan" width="1024" height="1024" aria-label="楼层示意图"></canvas><small>楼层示意</small></div>
+   <div class="planActions">
+    <nav id="floorTabs" aria-label="选择楼层"></nav>
+    <h3 id="floorCaption"></h3>
+    <div id="destinations"></div>
+    <p id="planText"></p>
+    <div class="floorEnter"><button class="textBtn" id="visitDoor">门外</button><button class="primary" id="enterFloor">直达本层</button></div>
+   </div>
+  </div>
+ </div>
+</section>
+<div id="fps" hidden></div>
+<section id="loading">
+ <div id="loadMark"><svg viewBox="0 0 64 44" width="70" stroke="currentColor" fill="none" stroke-width="2"><path d="m3 10 13 24h32l13-24ZM13 10l11 24m-3-24 9 24m21-24L40 34m3-24-9 24M21 5h22M9 39h46"/></svg>
+ <h1>华工漫游</h1><p id="loadText">广州国际校区</p><div class="loadLine"></div>
+ <button id="retry" hidden>重新加载</button></div>
+</section>
+<noscript>请用支持 WebGL 2 的浏览器打开游戏并启用 JavaScript。</noscript>
+<script>/*GAME*/</script>
+</body></html>
