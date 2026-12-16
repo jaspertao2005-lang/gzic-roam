@@ -1,0 +1,16 @@
+node_modules/
+.work/
+*.log
+qa/tmp/
+dist/*.zip
+
+
+user resource/
+qa/
+dist/
+film/
+*.mp4
+*.mp3
+*.mov
+.env*
+*.heic

@@ -1,0 +1,19 @@
+{
+  "name": "gzic-roam",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "test": "node tools/test.cjs",
+    "check": "node tools/check-plan.mjs"
+  },
+  "dependencies": {
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "playwright-core": "1.55.0"
+  },
+  "license": "MIT"
+}
